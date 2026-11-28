@@ -179,14 +179,16 @@ class MultiTimePanel(QFrame):
             self.status.setText('编辑时间后，点击“保存并使用这些时间”切换到此计划。')
             return
         summary=multi_schedule_summary(now,settings.multi_start_times,settings.multi_last_slot)
+        pending_due = settings.multi_pending_due if settings.multi_pending_slot is not None else None
+        next_check = pending_due if pending_due is not None else summary.next_action_at
         if not settings.automation_enabled:
             next_text='自动预热已关闭，时间表已保存。'
         elif settings.pause_active(now):
             next_text='计划已暂停，恢复后继续按时间表运行。'
-        elif summary.due:
+        elif (pending_due <= now if pending_due is not None else summary.due):
             next_text='已到设定时间，正在等待检查。'
-        elif summary.next_action_at is not None:
-            target=datetime.fromtimestamp(summary.next_action_at)
+        elif next_check is not None:
+            target=datetime.fromtimestamp(next_check)
             day='今天' if target.date()==datetime.fromtimestamp(now).date() else '明天'
             next_text=f'下次定时检查：{day} {target:%H:%M}'
         else:next_text='请添加预热时间。'

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5 — 2026-11-28
+
+- Preserve a queued warm-up when the same daily schedule is saved again. Show the pending check time on the dashboard and schedule panel.
+
 ## 1.1.4 — 2026-10-30
 
 - Explain quota-read failures without exposing internal codes in the dashboard; show current connection failures in Settings and preserve raw diagnostics.

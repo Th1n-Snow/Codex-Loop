@@ -12,6 +12,24 @@ def at(hour,minute=0,second=0,day=18):
 
 TIMES=((12,0),(17,0),(21,0))
 class MultiTimeScheduleTests(unittest.TestCase):
+    def test_resaving_same_times_keeps_claimed_slot_until_launch(self):
+        from sentinel.appointments import BackgroundAppointments
+        with tempfile.TemporaryDirectory() as folder:
+            c = ApplicationController([], AppStateStore(Path(folder) / 'state.json'))
+            c.settings = AppSettings(automation_enabled=True, multi_start_times=TIMES,
+                                     compatible_runtime_identities={'codex': 'r'})
+            c.states['codex'] = replace(ProviderViewState.waiting('codex','Codex',installed=True,runtime_identity='r'),
+                                        status='Ready', last_verified_at=at(11), reset_at=int(at(12,1)), quota_state='ANCHORED')
+            launches = []
+            q = BackgroundAppointments(c, lambda *args: launches.append(args), lambda *args: None, lambda: {})
+            q.tick(at(12))
+            self.assertEqual(at(12), c.settings.multi_pending_slot)
+            self.assertTrue(c.set_multi_start_times(TIMES[::-1]))
+            self.assertEqual(at(12), c.settings.multi_pending_slot)
+            q.tick(at(12,2))
+            q.tick(at(12,2,15))
+            self.assertEqual([('codex','rollover',at(12))], launches)
+
     def test_sorted_unique_and_invalid(self):
         self.assertEqual(TIMES,normalize_multi_times([(21,0),(12,0),(17,0),(12,0)]))
         for value in [[(24,0)],[(12,60)],[(True,0)],[(1.2,0)],[(12,)],None]:

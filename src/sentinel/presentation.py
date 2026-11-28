@@ -166,7 +166,10 @@ def operational_presentation(
         next_action = ("已到设定时间，正在检查是否需要预热" if summary.due else
                        "下次定时检查：" + _time(summary.next_action_at, now)
                        if summary.next_action_at is not None else "请添加预热时间")
-        return make("waiting", "等待设定的预热时间", "只在你保存的时间点检查并预热。",
+        if settings.multi_pending_due is not None and settings.multi_pending_slot is not None:
+            next_action = ("下次定时检查：" + _time(settings.multi_pending_due, now)
+                           if settings.multi_pending_due > now else "已到设定时间，正在检查是否需要预热")
+        return make("waiting", "等待设定的预热时间", next_action,
                     "info", "WAITING", "等待下次定时检查", state.detail, next_action)
     if (state.quota_state == "UNANCHORED" and state.last_verified_at is None
             and state.weekly_used_percent is not None

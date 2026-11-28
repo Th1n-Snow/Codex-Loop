@@ -277,6 +277,10 @@ class ApplicationController:
         times = normalize_multi_times(values)
         if not times:
             raise ValueError("请至少添加一个预热时间")
+        if self.settings.schedule_mode == MULTI and times == self.settings.multi_start_times:
+            # The slot may already be claimed and waiting for the current
+            # window to expire. Clearing it here would lose that appointment.
+            return self._save_settings(self.settings)
         return self._save_settings(replace(self.settings, multi_start_times=times,
                                            schedule_mode=MULTI, multi_pending_slot=None,
                                            multi_pending_reset=None, multi_pending_due=None,

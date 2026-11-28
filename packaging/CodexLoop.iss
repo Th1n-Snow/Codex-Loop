@@ -2,7 +2,7 @@
   #define AppName "Codex Loop"
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.1.4"
+  #define AppVersion "1.1.5"
 #endif
 #ifndef AppExeName
   #define AppExeName "CodexLoop.exe"
